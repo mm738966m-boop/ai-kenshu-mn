@@ -25,13 +25,18 @@ const PAGES = [
   { out: 'review', src: '口コミのお願い/index.html', title: '全4回のふりかえり', art: 'none-review' },
   { out: 'review/medal', src: '口コミのお願い/index_medal.html', title: '全4回のふりかえり', art: 'none-review-medal' },
   { out: 'dai4/slide', src: '第4回/スライド.html', title: 'AI研修 第4回 スライド', art: 'SK2jWGAhCwb8hResBWjy2i' },
+  { out: 'jcxas/hp', src: 'JCXAS新HP_見積もり用_1207/条件のご案内/index.html', title: '新しいホームページ お引き受けの条件', art: 'none-jcxas-hp', desc: '金額・日程・公開後の更新・名義を、条件と一緒にまとめた資料です', og: 'og_jcxas_hp.png' },
 ];
+// ONLY=jcxas/hp node build.mjs で1本だけ書き出す（ほかのページを作り直さない）
+const ONLY = process.env.ONLY;
+const GO = 'https://go.fulfull.jp/ai-kenshu-mn/';
 const b64 = u8 => Buffer.from(u8).toString('base64');
 const salt = crypto.getRandomValues(new Uint8Array(16));
 const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(KEY), 'PBKDF2', false, ['deriveKey']);
 const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
 const enc = async s => { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(s))); const o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return b64(o); };
 for (const p of PAGES) {
+  if (ONLY && p.out !== ONLY) continue;
   let h = readFileSync(SRC + p.src, 'utf8').replace(/^<meta charset="utf-8">\n?/, '');
   for (const q of PAGES) h = h.split('https://claude.ai/artifact/' + q.art).join(BASE + q.out + '/#k=' + KEY);
   h = h.replace(/src="img\//g, 'src="' + BASE + 'img/');
@@ -39,7 +44,7 @@ for (const p of PAGES) {
   const C = await enc(doc);
   const shell = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive"><title>${p.title}</title>
-<meta property="og:title" content="${p.title}"><meta property="og:description" content="リンクを知っている方だけが見られるページです"><meta property="og:image" content="${BASE}img/mascot_invite.webp">
+<meta property="og:title" content="${p.title}"><meta property="og:description" content="${p.desc || 'リンクを知っている方だけが見られるページです'}">${p.og ? `<meta property="og:image" content="${GO}img/${p.og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="${GO}${p.out}/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">` : `<meta property="og:image" content="${BASE}img/mascot_invite.webp">`}
 <style>body{margin:0;font-family:"Hiragino Sans","Yu Gothic",sans-serif;background:#EEF6F7;color:#1C3236}#g{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;text-align:center}#g .in{max-width:420px;background:#fff;border-radius:20px;padding:26px 22px;border:1px solid #D5E4E6}#g img{width:110px}#g p{font-size:17px;line-height:1.8;color:#4A6468}#g input{width:100%;box-sizing:border-box;font-size:18px;padding:10px;border:2px solid #D5E4E6;border-radius:10px}#g button{width:100%;margin-top:10px;font-size:18px;font-weight:800;color:#fff;background:#0E7C86;border:0;border-radius:10px;padding:12px}#m{color:#B4442F;font-weight:700;min-height:1.5em}</style></head>
 <body><div id="g"><form class="in" id="f"><img src="${BASE}img/mascot_invite.webp" alt=""><p id="t">ひらいています…</p><div id="ask" hidden><p>お送りしたリンクから開いてください。<br>リンクの「k=」のあとの文字があれば、こちらに。</p><input id="pw" autocomplete="off"><button>ひらく</button></div><div id="m"></div></form></div>
 <script>
