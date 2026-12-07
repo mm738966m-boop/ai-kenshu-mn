@@ -39,7 +39,7 @@ for (const p of PAGES) {
   if (ONLY && p.out !== ONLY) continue;
   let h = readFileSync(SRC + p.src, 'utf8').replace(/^<meta charset="utf-8">\n?/, '');
   for (const q of PAGES) h = h.split('https://claude.ai/artifact/' + q.art).join(BASE + q.out + '/#k=' + KEY);
-  h = h.replace(/src="img\//g, 'src="' + BASE + 'img/');
+  h = h.replace(/src="img\//g, 'src="' + (p.og ? GO : BASE) + 'img/');
   const doc = '<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>' + h + '</body></html>';
   const C = await enc(doc);
   const shell = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
