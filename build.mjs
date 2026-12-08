@@ -25,7 +25,7 @@ const PAGES = [
   { out: 'review', src: '口コミのお願い/index.html', title: '全4回のふりかえり', art: 'none-review' },
   { out: 'review/medal', src: '口コミのお願い/index_medal.html', title: '全4回のふりかえり', art: 'none-review-medal' },
   { out: 'dai4/slide', src: '第4回/スライド.html', title: 'AI研修 第4回 スライド', art: 'SK2jWGAhCwb8hResBWjy2i' },
-  { out: 'jcxas/hp', src: 'JCXAS新HP_見積もり用_1207/条件のご案内/index.html', title: '新しいホームページ お引き受けの条件', art: 'none-jcxas-hp', desc: '金額・日程・公開後の更新・名義を、条件と一緒にまとめた資料です', og: 'og_jcxas_hp.png' },
+  { out: 'jcxas/hp', src: 'JCXAS新HP_見積もり用_1207/条件のご案内/index.html', title: '新しいホームページ 進め方と費用のご案内', art: 'none-jcxas-hp', desc: '金額・日程・公開後の更新・名義を、1枚にまとめた資料です', og: 'og_jcxas_hp2.png' },
 ];
 // ONLY=jcxas/hp node build.mjs で1本だけ書き出す（ほかのページを作り直さない）
 const ONLY = process.env.ONLY;
